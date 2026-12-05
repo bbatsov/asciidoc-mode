@@ -5,6 +5,7 @@
 === Changes
 
 * https://github.com/bbatsov/asciidoc-mode/pull/22[#22]: Switch to the https://github.com/bovinemagnet/tree-sitter-asciidoc[bovinemagnet/tree-sitter-asciidoc] grammars (pinned to v0.11.0), as `cathaysia/tree-sitter-asciidoc` has been archived. Bold, italic and other constrained spans can now run over several lines of a paragraph. Run `C-u M-x asciidoc-install-grammars` to replace grammars you already have installed.
+* https://github.com/bbatsov/asciidoc-mode/pull/25[#25]: Pin the grammars to v0.12.0. They load in an Emacs built against tree-sitter older than 0.25 (such as Debian 13's), a document can start at any heading level, and a table header row set with `%header` is recognized. Run `C-u M-x asciidoc-install-grammars` to update.
 
 === New Features
 

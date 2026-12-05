@@ -118,10 +118,10 @@ language.  The default, `prog-mode', applies no highlighting."
 (defvar asciidoc-grammar-recipes
   '((asciidoc
      "https://github.com/bovinemagnet/tree-sitter-asciidoc"
-     "v0.11.0" "tree-sitter-asciidoc/src")
+     "v0.12.0" "tree-sitter-asciidoc/src")
     (asciidoc-inline
      "https://github.com/bovinemagnet/tree-sitter-asciidoc"
-     "v0.11.0" "tree-sitter-asciidoc_inline/src"))
+     "v0.12.0" "tree-sitter-asciidoc_inline/src"))
   "Tree-sitter grammar recipes for AsciiDoc.
 Each entry has the form (LANG URL REVISION SOURCE-DIR CC C++).")
 
@@ -898,10 +898,7 @@ For `add-log-current-defun-function', which also feeds `which-function-mode'."
       (string-join names treesit-add-log-defun-delimiter))))
 
 (defun asciidoc-narrow-to-section ()
-  "Narrow the buffer to the section around point, subsections included.
-The parsers only see the narrowed text, and the grammar does not accept
-a document that starts below level 1 (`=== Title').  While narrowed to
-such a subsection, text you type is not highlighted until you widen."
+  "Narrow the buffer to the section around point, subsections included."
   (interactive)
   (let ((section (asciidoc--enclosing-section)))
     (unless section

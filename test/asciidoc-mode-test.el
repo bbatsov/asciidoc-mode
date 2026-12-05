@@ -587,7 +587,16 @@
               :to-equal '(asciidoc-table-header-face))
       (expect (asciidoc-test-faces-in "Note")
               :to-equal '(bold asciidoc-table-header-face))
-      (expect (asciidoc-test-faces-in "foo") :to-be nil))))
+      (expect (asciidoc-test-faces-in "foo") :to-be nil)))
+
+  (it "fontifies a header row set by the header option"
+    (asciidoc-test-assume-grammars)
+    (dolist (attrs '("[%header]" "[options=\"header\"]"))
+      (with-fontified-asciidoc-buffer
+          (concat attrs "\n|===\n|Name |Note\n|foo |bar\n|===\n")
+        (expect (asciidoc-test-faces-in "Name")
+                :to-equal '(asciidoc-table-header-face))
+        (expect (asciidoc-test-faces-in "foo") :to-be nil)))))
 
 ;;; Font-lock: description lists
 
@@ -861,6 +870,30 @@
       (expect (add-log-current-defun) :to-equal "One")
       (asciidoc-narrow-to-section)
       (expect (buffer-string) :to-equal "== One\n\nbody\n")))
+
+  (it "highlights and indexes a document that starts below level 1"
+    (asciidoc-test-assume-grammars)
+    (with-fontified-asciidoc-buffer
+        "=== Sub\n\nSome *bold* text.\n\n==== Deeper\n\nMore.\n"
+      (expect (asciidoc-test-faces-in "Sub")
+              :to-equal '(asciidoc-title-2-face))
+      (expect (asciidoc-test-faces-in "bold") :to-equal '(bold))
+      (let ((index (cdr (assoc "Section" (treesit-simple-imenu)))))
+        (expect (caar index) :to-equal "Sub")
+        (expect (assoc "Deeper" (cdar index)) :to-be-truthy))))
+
+  (it "keeps highlighting while narrowed to a subsection"
+    (asciidoc-test-assume-grammars)
+    (with-asciidoc-buffer "== One\n\nbody\n\n=== Sub\n\ntext\n\n== Two\n\nmore\n"
+      (search-forward "text")
+      (asciidoc-narrow-to-section)
+      (expect (buffer-string) :to-equal "=== Sub\n\ntext\n")
+      (goto-char (point-max))
+      (insert "\nNew *bold* words.\n")
+      (font-lock-ensure)
+      (expect (asciidoc-test-faces-in "bold") :to-equal '(bold))
+      (expect (asciidoc-test-faces-in "Sub")
+              :to-equal '(asciidoc-title-2-face))))
 
   (it "narrows to the section around point, subsections included"
     (asciidoc-test-assume-grammars)
