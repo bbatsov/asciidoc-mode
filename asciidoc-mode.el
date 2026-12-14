@@ -849,13 +849,18 @@ and always returns nil, doing its work as a side effect."
   "\\`\\(?:document_title\\|title[1-5]\\)\\'"
   "Regexp matching title node types for outline integration.")
 
-;;; Imenu
-
 (defconst asciidoc--section-node-regexp
   "\\`\\(?:document_title\\|section\\)\\'"
   "Regexp matching the node types that make up the document's outline.
 A `section' holds its title and everything below it, nested sections
 included; the `document_title' is the header.")
+
+(defun asciidoc--outline-level ()
+  "Return the outline level of the heading at point."
+  (let ((treesit-outline-predicate asciidoc--section-node-regexp))
+    (treesit-outline-level)))
+
+;;; Imenu
 
 (defun asciidoc--imenu-name (node)
   "Return the title of NODE, a `section', `document_title' or title node.
@@ -1941,6 +1946,7 @@ Install them with \\[asciidoc-install-grammars].
 
     ;; Enable outline-minor-mode for heading navigation and folding, with
     ;; TAB/S-TAB cycling visibility on heading lines.
+    (setq-local outline-level #'asciidoc--outline-level)
     (setq-local outline-minor-mode-cycle t)
     (outline-minor-mode 1))
 
