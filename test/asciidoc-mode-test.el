@@ -824,6 +824,38 @@
         (expect (asciidoc-test-face-at pos)
                 :to-equal 'asciidoc-code-face)))))
 
+;;; Outline
+
+(describe "Outline"
+  (it "cycles from top-level sections to all headings to the full document"
+    (asciidoc-test-assume-grammars)
+    (with-asciidoc-buffer "= Doc\n\n== One\n\n=== Sub\n\nBody\n\n== Two\n"
+      (cl-flet ((visible-p (text)
+                  (save-excursion
+                    (goto-char (point-min))
+                    (search-forward text)
+                    (not (invisible-p (match-beginning 0))))))
+        (outline-cycle-buffer)
+        (expect (visible-p "Doc") :to-be-truthy)
+        (expect (visible-p "One") :to-be-truthy)
+        (expect (visible-p "Sub") :to-be nil)
+        (expect (visible-p "Two") :to-be-truthy)
+        (outline-cycle-buffer)
+        (expect (visible-p "Sub") :to-be-truthy)
+        (expect (visible-p "Body") :to-be nil)
+        (outline-cycle-buffer)
+        (expect (visible-p "Body") :to-be-truthy))))
+
+  (it "visits the previous subsection and its parent"
+    (asciidoc-test-assume-grammars)
+    (with-asciidoc-buffer "== One\n\n=== Sub\n\n==== Detail\n\n== Two\n"
+      (search-forward "Two")
+      (beginning-of-line)
+      (outline-previous-heading)
+      (expect (looking-at "==== Detail") :to-be-truthy)
+      (outline-up-heading 1)
+      (expect (looking-at "=== Sub") :to-be-truthy))))
+
 ;;; Imenu
 
 (describe "Imenu"
