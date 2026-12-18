@@ -21,6 +21,7 @@
 
 === Bug Fixes
 
+* https://github.com/bbatsov/asciidoc-mode/pull/26[#26]: Give headings their real outline level, so `S-TAB` shows only the top-level sections in its first view and `M-<up>`/`M-<down>` move a section together with its subsections.
 * https://github.com/bbatsov/asciidoc-mode/pull/23[#23]: Strip the trailing newline from Imenu entries.
 * https://github.com/bbatsov/asciidoc-mode/pull/23[#23]: Stop treating a heading-like line inside a listing block, a literal block or a comment as a section: it is no longer offered as a cross-reference target or changed by the promote/demote commands.
 * Stop singling out a URL inside an inline macro's attribute list (e.g. the `link="..."` target of an `image:` macro). Such a URL was fontified as a standalone link -- highlighted and clickable -- only when written literally, so a literal `link=` and a `{attr}`-based one looked different. It is now left as plain attribute text in both cases.
